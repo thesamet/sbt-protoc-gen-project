@@ -30,7 +30,7 @@ packaging needed when you maintain the generator yourself.
 Add to `project/plugins.sbt`:
 
 ```scala
-addSbtPlugin("com.thesamet" % "sbt-protoc-gen-project" % "0.2.0")
+addSbtPlugin("com.thesamet" % "sbt-protoc-gen-project" % "0.2.1")
 ```
 
 The plugin depends on sbt-protoc and sbt-assembly. You do not need to add them
@@ -151,8 +151,8 @@ The current build targets are:
 
 | Host sbt | Scala used to build this sbt plugin | Generator Scala version for local execution |
 | --- | --- | --- |
-| 1.13.0 | 2.12.21 | Scala 2.12 |
-| 2.1.0 | 3.9.0 | Scala 2.13, or compatible Scala 3 |
+| 1.13.2 | 2.12.21 | Scala 2.12 |
+| 2.1.3 | 3.9.0 | Scala 2.13, or compatible Scala 3 |
 
 Local execution uses sbt-protoc's sandbox, which shares sbt's Scala standard
 library. Select a generator compatible with that library. In particular, a
@@ -209,7 +209,7 @@ module/version rather than publishing multiple Scala variants to the same coordi
 
 ## Developing this plugin
 
-The repository build uses sbt 2.1.0, defaults to Scala 3.9.0, and requires JDK 17.
+The repository build uses sbt 2.1.3, defaults to Scala 3.9.0, and requires JDK 17.
 With Nix and direnv installed and the direnv shell hook enabled, run `direnv allow`
 from the repository root. `.envrc` loads `shell.nix`, which supplies sbt, JDK 17,
 and the Linux C++ runtime needed by the downloaded protoc binary. Alternatively,
