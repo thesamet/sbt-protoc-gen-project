@@ -33,3 +33,12 @@ lazy val e2e = project
       genModule("example.CodeGenerator$") -> (Compile / sourceManaged).value
     )
   )
+
+val checkLayout = taskKey[Unit]("Check all generated project directories")
+checkLayout / aggregate := false
+checkLayout := {
+  val parent = (LocalRootProject / baseDirectory).value
+  assert((protocGenTest.unix / baseDirectory).value == parent / ".protoc-gen-test-unix")
+  assert((protocGenTest.windows / baseDirectory).value == parent / ".protoc-gen-test-windows")
+  assert((protocGenTest.agg / baseDirectory).value == parent / ".protoc-gen-test")
+}

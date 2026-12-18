@@ -23,11 +23,19 @@ final case class ProtocGenProject private (
     projName: String,
     codeGen: ProjectReference,
     commonSettings: Seq[Def.SettingsDefinition],
-    aggSettings: Seq[Def.SettingsDefinition]
+    aggSettings: Seq[Def.SettingsDefinition],
+    private val projectRoot: File = new File(".")
 ) extends CompositeProject {
+
+  /** Place all three generated projects under this directory. */
+  def in(directory: File): ProtocGenProject = copy(projectRoot = directory)
+
+  private def projectDirectory(id: String): File =
+    new File(projectRoot, "." + id)
+
   def projDef(name: String, shebang: Boolean) =
     sbt
-      .Project(name, new File("." + name))
+      .Project(name, projectDirectory(name))
       .enablePlugins(AssemblyPlugin)
       .dependsOn(codeGen)
       .settings(
@@ -80,7 +88,7 @@ final case class ProtocGenProject private (
 
   def agg =
     sbt
-      .Project(projName, new File("." + projName))
+      .Project(projName, projectDirectory(projName))
       .settings(
         (Seq(
           name := projName,

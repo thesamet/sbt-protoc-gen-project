@@ -16,7 +16,7 @@ lazy val protocGenTest = protocGenProject(
 ).settings(
   assembly / assemblyJarName := "custom-generator.jar",
   Compile / mainClass := Option("example.CodeGenerator")
-).aggregateProjectSettings(
+).in(file("generated/plugins")).aggregateProjectSettings(
   organization := "example",
   publishTo := Some(Resolver.file("fixture", file("repo").getAbsoluteFile)(Resolver.mavenStylePatterns))
 )
@@ -45,3 +45,12 @@ lazy val packaged = project
   )
 
 lazy val consumer = project.in(file("consumer"))
+
+val checkLayout = taskKey[Unit]("Check all generated project directories")
+checkLayout / aggregate := false
+checkLayout := {
+  val parent = (LocalRootProject / baseDirectory).value / "generated" / "plugins"
+  assert((protocGenTest.unix / baseDirectory).value == parent / ".protoc-gen-test-unix")
+  assert((protocGenTest.windows / baseDirectory).value == parent / ".protoc-gen-test-windows")
+  assert((protocGenTest.agg / baseDirectory).value == parent / ".protoc-gen-test")
+}

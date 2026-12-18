@@ -134,7 +134,7 @@ configures the publishing project. Each assembly inherits the generator project'
 Scala version. The publishing module has `crossPaths := false`, so its name has no
 Scala version suffix.
 
-To run the packaged generator in a consuming project, add these settings to it.
+Starting with 0.3.0, use these settings to run the packaged generator in a consuming project.
 
 ```scala
 lazy val consumer = project.settings(
@@ -149,8 +149,21 @@ lazy val consumer = project.settings(
 The assembly task stages the host launcher under its target directory. This also
 works with a custom `assemblyJarName` or a different consumer version.
 
-Generated projects use directories named `.protoc-gen-example`,
+By default, generated projects use directories named `.protoc-gen-example`,
 `.protoc-gen-example-unix`, and `.protoc-gen-example-windows` under the build root.
+
+Starting with 0.3.0, call `.in` on the composite project to move all three
+directories under a common parent.
+
+```scala
+lazy val protocGenExample = protocGenProject("protoc-gen-example", codeGen)
+  .in(file("generators"))
+  .settings(Compile / mainClass := Some("example.CodeGenerator"))
+```
+
+This places the publishing project in `generators/.protoc-gen-example` and
+its two assembly projects alongside it. The generator source project, sbt
+project IDs and published coordinates stay the same.
 
 ## Cross-building
 
