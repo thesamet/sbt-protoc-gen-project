@@ -21,11 +21,17 @@ lazy val protocGenTest = protocGenProject(
   publishTo := Some(Resolver.file("fixture", file("repo").getAbsoluteFile)(Resolver.mavenStylePatterns))
 )
 
+val checkGenerated = taskKey[Unit]("Verify the generated Scala file")
+
 lazy val e2e = project
   .in(file("e2e"))
   .enablePlugins(LocalCodeGenPlugin)
   .settings(
     publish / skip := true,
+    checkGenerated := {
+      val result = (Compile / sourceManaged).value / "Result.scala"
+      assert(result.isFile, result)
+    },
     Compile / codeGenClasspath := (codeGen / Compile / fullClasspath).value,
     Compile / PB.targets := Seq(
       genModule("example.CodeGenerator$") -> (Compile / sourceManaged).value

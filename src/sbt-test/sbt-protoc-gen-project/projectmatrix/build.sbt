@@ -21,11 +21,17 @@ lazy val protocGenTest = protocGenProject(
   Compile / mainClass := Option("example.CodeGenerator")
 )
 
+val checkGenerated = taskKey[Unit]("Verify the generated Scala file")
+
 lazy val e2e = project
   .in(file("e2e"))
   .enablePlugins(LocalCodeGenPlugin)
   .settings(
     publish / skip := true,
+    checkGenerated := {
+      val result = (Compile / sourceManaged).value / "Result.scala"
+      assert(result.isFile, result)
+    },
     crossScalaVersions := Seq("2.13.18", "2.12.21"),
     scalaVersion := "2.13.18",
     Compile / codeGenClasspath := (codeGenForSbt / Compile / fullClasspath).value,

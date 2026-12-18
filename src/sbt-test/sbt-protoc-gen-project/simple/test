@@ -1,6 +1,6 @@
 > checkLayout
 > e2e/compile
-$ exists e2e/target/scala-2.12/src_managed/main/Result.scala || target/**/e2e/src_managed/main/Result.scala
+> e2e/checkGenerated
 > e2e/run
 
 > packaged/run
