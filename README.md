@@ -30,7 +30,7 @@ packaging needed when you maintain the generator yourself.
 Add to `project/plugins.sbt`:
 
 ```scala
-addSbtPlugin("com.thesamet" % "sbt-protoc-gen-project" % "0.2.1")
+addSbtPlugin("com.thesamet" % "sbt-protoc-gen-project" % "0.3.0")
 ```
 
 The plugin depends on sbt-protoc and sbt-assembly. You do not need to add them
