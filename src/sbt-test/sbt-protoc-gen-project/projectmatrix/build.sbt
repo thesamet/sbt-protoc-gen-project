@@ -5,7 +5,7 @@ lazy val codeGen = projectMatrix
   .settings(
     name := "test-codegen",
     libraryDependencies ++= Seq(
-      "com.thesamet.scalapb" %% "compilerplugin" % "0.10.4"
+      "com.thesamet.scalapb" %% "compilerplugin" % "1.0.0"
     )
   )
   .jvmPlatform(scalaVersions = Seq("2.13.18", "2.12.21"))
