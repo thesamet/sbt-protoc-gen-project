@@ -34,7 +34,7 @@ scriptedLaunchOpts ++=
 ThisBuild / crossScalaVersions := Seq("3.9.0", "2.12.21")
 ThisBuild / scalaVersion := "3.9.0"
 pluginCrossBuild / sbtVersion := {
-  if (scalaBinaryVersion.value == "3") "2.1.0" else "1.13.0"
+  if (scalaBinaryVersion.value == "3") "2.1.3" else "1.13.2"
 }
 scalacOptions ++= (if (scalaBinaryVersion.value == "2.12") Seq("-Xsource:3")
                    else Nil)

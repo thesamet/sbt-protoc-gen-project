@@ -30,7 +30,7 @@ packaging needed when you maintain the generator yourself.
 Add to `project/plugins.sbt`:
 
 ```scala
-addSbtPlugin("com.thesamet" % "sbt-protoc-gen-project" % "0.2.0")
+addSbtPlugin("com.thesamet" % "sbt-protoc-gen-project" % "0.3.0")
 ```
 
 The plugin depends on sbt-protoc and sbt-assembly. You do not need to add them
@@ -134,8 +134,36 @@ configures the publishing project. Each assembly inherits the generator project'
 Scala version. The publishing module has `crossPaths := false`, so its name has no
 Scala version suffix.
 
-Generated projects use directories named `.protoc-gen-example`,
+Starting with 0.3.0, use these settings to run the packaged generator in a consuming project.
+
+```scala
+lazy val consumer = project.settings(
+  Compile / PB.targets := Seq(
+    protocGenExample.plugin.value -> (Compile / sourceManaged).value
+  ),
+  Compile / PB.generate := (Compile / PB.generate)
+    .dependsOn(protocGenExample.assemblePlugin).value
+)
+```
+
+The assembly task stages the host launcher under its target directory. This also
+works with a custom `assemblyJarName` or a different consumer version.
+
+By default, generated projects use directories named `.protoc-gen-example`,
 `.protoc-gen-example-unix`, and `.protoc-gen-example-windows` under the build root.
+
+Starting with 0.3.0, call `.in` on the composite project to move all three
+directories under a common parent.
+
+```scala
+lazy val protocGenExample = protocGenProject("protoc-gen-example", codeGen)
+  .in(file("generators"))
+  .settings(Compile / mainClass := Some("example.CodeGenerator"))
+```
+
+This places the publishing project in `generators/.protoc-gen-example` and
+its two assembly projects alongside it. The generator source project, sbt
+project IDs and published coordinates stay the same.
 
 ## Cross-building
 
@@ -151,8 +179,8 @@ The current build targets are:
 
 | Host sbt | Scala used to build this sbt plugin | Generator Scala version for local execution |
 | --- | --- | --- |
-| 1.13.0 | 2.12.21 | Scala 2.12 |
-| 2.1.0 | 3.9.0 | Scala 2.13, or compatible Scala 3 |
+| 1.13.2 | 2.12.21 | Scala 2.12 |
+| 2.1.3 | 3.9.0 | Scala 2.13, or compatible Scala 3 |
 
 Local execution uses sbt-protoc's sandbox, which shares sbt's Scala standard
 library. Select a generator compatible with that library. In particular, a
@@ -209,7 +237,7 @@ module/version rather than publishing multiple Scala variants to the same coordi
 
 ## Developing this plugin
 
-The repository build uses sbt 2.1.0, defaults to Scala 3.9.0, and requires JDK 17.
+The repository build uses sbt 2.1.3, defaults to Scala 3.9.0, and requires JDK 17.
 With Nix and direnv installed and the direnv shell hook enabled, run `direnv allow`
 from the repository root. `.envrc` loads `shell.nix`, which supplies sbt, JDK 17,
 and the Linux C++ runtime needed by the downloaded protoc binary. Alternatively,
@@ -230,8 +258,9 @@ sbt +publishLocal
 ```
 
 The scripted tests generate and compile source, run the consuming application,
-assemble both platform launchers, and generate publishing metadata. Building a
-Windows launcher in these tests does not verify execution on Windows.
+publish both classifiers to a temporary Maven repository, and compare the host
+launcher's binary response with direct Java execution. CI runs the simple fixture
+on Windows as well as Linux.
 
 Releases use sbt-ci-release and Git-derived versions. The release workflow publishes
 snapshots from `master` and both plugin variants for `v`-prefixed release tags.

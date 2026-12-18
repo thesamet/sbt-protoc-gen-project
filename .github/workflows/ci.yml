@@ -10,25 +10,35 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 0
 
-    - uses: actions/setup-java@v5
+    - uses: actions/setup-java@v6
       with:
           java-version: 17
           distribution: temurin
-    - uses: scalapb/.github/sbt-dependencies@7cdc55731ac800b260bc5a17a8fb78ebfa3dba27
+    - if: runner.os == 'Linux'
+      uses: scalapb/.github/sbt-dependencies@7cdc55731ac800b260bc5a17a8fb78ebfa3dba27
     - uses: sbt/setup-sbt@v1
 
     - name: Formatting
+      if: runner.os == 'Linux'
       run: |
         sbt ";scalafmtCheckAll;scalafmtSbtCheck"
 
+    - name: Exercise the batch launcher
+      if: runner.os == 'Windows'
+      run: sbt "scripted sbt-protoc-gen-project/simple"
+
     - name: Compile and test
+      if: runner.os == 'Linux'
       run: |
         sbt +scripted
   # Single final job for mergify.
