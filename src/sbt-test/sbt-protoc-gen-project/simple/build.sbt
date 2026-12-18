@@ -6,7 +6,7 @@ lazy val codeGen = project
   .settings(
     name := "test-codegen",
     libraryDependencies ++= Seq(
-      "com.thesamet.scalapb" %% "compilerplugin" % "0.10.4"
+      "com.thesamet.scalapb" %% "compilerplugin" % "1.0.0"
     )
   )
 

@@ -61,7 +61,7 @@ lazy val codeGen = project
       if (sbtVersion.value.startsWith("2.")) "2.13.18" else "2.12.21"
     ),
     libraryDependencies +=
-      "com.thesamet.scalapb" %% "compilerplugin" % "0.10.4"
+      "com.thesamet.scalapb" %% "compilerplugin" % "1.0.0"
   )
 
 lazy val e2e = project
@@ -152,7 +152,7 @@ The current build targets are:
 | Host sbt | Scala used to build this sbt plugin | Generator Scala version for local execution |
 | --- | --- | --- |
 | 1.13.0 | 2.12.21 | Scala 2.12 |
-| 2.0.10 | 3.8.4 | Scala 2.13, or compatible Scala 3 |
+| 2.1.0 | 3.9.0 | Scala 2.13, or compatible Scala 3 |
 
 Local execution uses sbt-protoc's sandbox, which shares sbt's Scala standard
 library. Select a generator compatible with that library. In particular, a
@@ -183,7 +183,7 @@ lazy val codeGen = projectMatrix
   .in(file("codegen"))
   .settings(
     libraryDependencies +=
-      "com.thesamet.scalapb" %% "compilerplugin" % "0.10.4"
+      "com.thesamet.scalapb" %% "compilerplugin" % "1.0.0"
   )
   .jvmPlatform(scalaVersions = Seq("2.13.18", "2.12.21"))
 
@@ -209,7 +209,7 @@ module/version rather than publishing multiple Scala variants to the same coordi
 
 ## Developing this plugin
 
-The repository build uses sbt 2.0.10, defaults to Scala 3.8.4, and requires JDK 17.
+The repository build uses sbt 2.1.0, defaults to Scala 3.9.0, and requires JDK 17.
 With Nix and direnv installed and the direnv shell hook enabled, run `direnv allow`
 from the repository root. `.envrc` loads `shell.nix`, which supplies sbt, JDK 17,
 and the Linux C++ runtime needed by the downloaded protoc binary. Alternatively,
