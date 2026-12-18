@@ -134,6 +134,21 @@ configures the publishing project. Each assembly inherits the generator project'
 Scala version. The publishing module has `crossPaths := false`, so its name has no
 Scala version suffix.
 
+To run the packaged generator in a consuming project, add these settings to it.
+
+```scala
+lazy val consumer = project.settings(
+  Compile / PB.targets := Seq(
+    protocGenExample.plugin.value -> (Compile / sourceManaged).value
+  ),
+  Compile / PB.generate := (Compile / PB.generate)
+    .dependsOn(protocGenExample.assemblePlugin).value
+)
+```
+
+The assembly task stages the host launcher under its target directory. This also
+works with a custom `assemblyJarName` or a different consumer version.
+
 Generated projects use directories named `.protoc-gen-example`,
 `.protoc-gen-example-unix`, and `.protoc-gen-example-windows` under the build root.
 
@@ -230,8 +245,9 @@ sbt +publishLocal
 ```
 
 The scripted tests generate and compile source, run the consuming application,
-assemble both platform launchers, and generate publishing metadata. Building a
-Windows launcher in these tests does not verify execution on Windows.
+publish both classifiers to a temporary Maven repository, and compare the host
+launcher's binary response with direct Java execution. CI runs the simple fixture
+on Windows as well as Linux.
 
 Releases use sbt-ci-release and Git-derived versions. The release workflow publishes
 snapshots from `master` and both plugin variants for `v`-prefixed release tags.

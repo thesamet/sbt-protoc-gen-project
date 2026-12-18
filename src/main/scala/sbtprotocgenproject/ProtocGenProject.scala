@@ -7,7 +7,7 @@ import sbtassembly.AssemblyKeys._
 import sbt.Keys._
 import sbt.Compile
 import java.io.File
-import sbt.ProjectRef
+import sbtcompat.PluginCompat._
 import sbt.addArtifact
 import sbt.librarymanagement.Artifact
 import sbt.Project
@@ -35,13 +35,30 @@ final case class ProtocGenProject private (
           scalaVersion := (codeGen / scalaVersion).value,
           assembly / assemblyOption := (assembly / assemblyOption).value
             .withPrependShellScript(
-              sbtassembly.AssemblyPlugin
-                .defaultUniversalScript(shebang = shebang)
+              if (shebang) AssemblyPlugin.defaultUniversalScript()
+              // Keep cmd.exe prompts out of the binary protobuf response.
+              else
+                Seq(
+                  "@echo off\r\njava %JAVA_OPTS% -jar \"%~f0\" %*\r\nexit /b %errorlevel%\r\n"
+                )
             ),
-          // Remove when Message[T] disappears in ScalaPB 0.11.x
+          // PB.targets is a setting, while the final assembly path is a task.
+          // Stage the actual output at a predictable executable path.
+          assembly := {
+            val result = assembly.value
+            implicit val converter: xsbti.FileConverter = fileConverter.value
+            val source = toFile(result)
+            val launcher = launcherPath(target.value, shebang)
+            if (source != launcher) IO.copyFile(source, launcher)
+            if (shebang && !isWindows && !launcher.setExecutable(true))
+              sys.error(s"Cannot make $launcher executable")
+            result
+          },
           assembly / assemblyMergeStrategy := {
-            case PathList("scalapb", "package.class")  => MergeStrategy.discard
-            case PathList("scalapb", "package$.class") => MergeStrategy.discard
+            // Older compiler/runtime pairs both supply the package object.
+            // Preserve it when a generator needs it at runtime.
+            case PathList("scalapb", "package.class" | "package$.class") =>
+              MergeStrategy.first
             // Workaround for https://github.com/scala/a-collection-compat/issues/426
             case PathList(
                   "scala",
@@ -88,7 +105,11 @@ final case class ProtocGenProject private (
 
   private def jarProject = if (isWindows) windows else unix
 
-  private val osName: String = if (isWindows) "windows" else "unix"
+  private def launcherPath(dir: File, unix: Boolean): File =
+    new File(
+      new File(dir, "protoc-launcher"),
+      if (unix) s"$projName.sh" else s"$projName.bat"
+    )
 
   /* Adds custom settings to both windows and unix projects */
   def settings(moreSettings: Def.SettingsDefinition*): ProtocGenProject =
@@ -100,16 +121,17 @@ final case class ProtocGenProject private (
   ): ProtocGenProject =
     copy(aggSettings = aggSettings ++ moreSettings)
 
-  /* Use this in PB.targets to depend on this plugin, required incorporating the addDependency setting in
-     the callin project
-   */
+  /** Run this before PB.generate when using the assembled plugin. */
+  def assemblePlugin = Def.task {
+    (jarProject / assembly).value
+    ()
+  }
+
+  /** Use in PB.targets together with assemblePlugin. */
   def plugin = Def.setting(
     PB.gens.plugin(
       "assembled",
-      new File(
-        (jarProject / assembly / target).value,
-        s"$projName-$osName-assembly-${version.value}.jar"
-      ).getAbsolutePath
+      launcherPath((jarProject / target).value, !isWindows).getAbsolutePath
     )
   )
 }

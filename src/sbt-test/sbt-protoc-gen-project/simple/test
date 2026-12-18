@@ -2,6 +2,6 @@
 $ exists e2e/target/scala-2.12/src_managed/main/Result.scala || target/**/e2e/src_managed/main/Result.scala
 > e2e/run
 
-> protoc-gen-test-unix/assembly
-> protoc-gen-test-windows/assembly
-> protoc-gen-test/makePom
+> packaged/run
+> protoc-gen-test/publish
+> consumer/checkLaunchers
